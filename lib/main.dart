@@ -1,7 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 import 'providers/counter_provider.dart';
 import 'screens/home_screen.dart';
+import 'screens/overlay_screen.dart';
+
+// 悬浮窗入口函数（必须是顶层函数）
+@pragma('vm:entry-point')
+void overlayMain() {
+  runApp(
+    ChangeNotifierProvider.value(
+      value: CounterProvider(),
+      child: const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: OverlayScreen(),
+      ),
+    ),
+  );
+}
 
 void main() {
   runApp(const MyApp());

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 import '../providers/counter_provider.dart';
 import '../models/card_model.dart';
 
@@ -268,16 +269,43 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  void _showFloatingWindow(BuildContext context) {
-    // 显示提示
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content:  const Text('悬浮窗功能需要在系统设置中开启权限'),
-        action: SnackBarAction(
-          label: '知道了',
-          onPressed: () {},
-        ),
-      ),
-    );
+  Future<void> _showFloatingWindow(BuildContext context) async {
+    // 检查是否已有悬浮窗权限
+    bool hasPermission = await FlutterOverlayWindow.isPermissionGranted();
+
+    if (!hasPermission) {
+      // 请求悬浮窗权限
+      hasPermission = await FlutterOverlayWindow.requestPermission();
+    }
+
+    if (hasPermission) {
+      // 显示悬浮窗
+      await FlutterOverlayWindow.showOverlay(
+        height: 400,
+        width: 280,
+        alignment: OverlayAlignment.center,
+        enableDrag: true,
+        overlayTitle: '够级记牌器',
+        visibility: NotificationVisibility.visibilityPublic,
+      );
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('悬浮窗已启动，切换到游戏即可使用')),
+        );
+      }
+    } else {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('悬浮窗权限被拒绝，请在系统设置中手动开启'),
+            action: SnackBarAction(
+              label: '去设置',
+              onPressed: () => FlutterOverlayWindow.requestPermission(),
+            ),
+          ),
+        );
+      }
+    }
   }
 }
